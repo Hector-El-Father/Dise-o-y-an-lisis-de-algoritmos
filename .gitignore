@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
 montaje_youtube.py
-resultados_5/videos/
-resultados_5/*.mp4
+resultados_6/videos/
+*.mp4
