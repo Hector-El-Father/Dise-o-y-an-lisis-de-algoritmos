@@ -162,9 +162,13 @@ Instalar las dependencias mediante:
 
 ### Video demostrativo
 
-[Fruchterman-Reingold vs Barnes-Hut — Proyecto 6](ENLACE_YOUTUBE)
+[Fruchterman-Reingold vs Barnes-Hut — Proyecto 6](https://www.youtube.com/watch?v=9914J7nrPTM)
 
-El video presenta la evolución simultánea de ambos algoritmos para los doce grafos generados, incluyendo los tiempos de ejecución, el factor de aceleración y el porcentaje de reducción.
+[![Video demostrativo](https://img.youtube.com/vi/9914J7nrPTM/maxresdefault.jpg)](https://www.youtube.com/watch?v=9914J7nrPTM)
+
+El video presenta la evolución simultánea de ambos algoritmos
+para los doce grafos generados, incluyendo los tiempos de
+ejecución, el factor de aceleración y el porcentaje de reducción.
 
 ## Referencias
 
