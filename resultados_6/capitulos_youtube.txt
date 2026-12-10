@@ -1,0 +1,13 @@
+00:00 Introduccion
+00:03 Grafo 1/12 - Malla - 100 nodos
+00:22 Grafo 2/12 - Malla - 500 nodos
+00:41 Grafo 3/12 - Erdos-Renyi - 100 nodos
+01:01 Grafo 4/12 - Erdos-Renyi - 500 nodos
+01:20 Grafo 5/12 - Gilbert - 100 nodos
+01:39 Grafo 6/12 - Gilbert - 500 nodos
+01:58 Grafo 7/12 - Geografico - 100 nodos
+02:17 Grafo 8/12 - Geografico - 500 nodos
+02:36 Grafo 9/12 - Barabasi-Albert - 100 nodos
+02:56 Grafo 10/12 - Barabasi-Albert - 500 nodos
+03:15 Grafo 11/12 - Dorogovtsev-Mendes - 100 nodos
+03:34 Grafo 12/12 - Dorogovtsev-Mendes - 500 nodos

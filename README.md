@@ -1,138 +1,173 @@
-# Proyecto 5 — Algoritmo de Eades (Spring Embedder)
+# Proyecto 6 — Fruchterman-Reingold y Barnes-Hut
 
-**Diseño y Análisis de Algoritmos**  
-**Maestría en Ciencias en Ingeniería de Cómputo — CIC-IPN**
+**Instituto Politécnico Nacional**  
+Centro de Investigación en Computación  
+Maestría en Ciencias en Ingeniería de Cómputo  
+Materia: Diseño y Análisis de Algoritmos  
+Alumno: Héctor Ramírez
 
-## 1. Descripción
+## Descripción
 
-Implementación en Python del algoritmo de Eades para la distribución y visualización de grafos mediante fuerzas de atracción y repulsión.
+Implementación de algoritmos de visualización de grafos dirigidos por fuerzas (*force-directed layout*) utilizando Python y Pygame.
 
-El proyecto reutiliza una biblioteca propia de grafos e incorpora una visualización animada con Pygame, cálculo optimizado de fuerzas y generación automatizada de evidencias.
+Se desarrollaron dos implementaciones:
 
-## 2. Modelos de generación
+- Fruchterman-Reingold: cálculo individual de fuerzas de atracción y repulsión.
+- Fruchterman-Reingold con Barnes-Hut: optimización del cálculo de repulsión mediante una estructura espacial Quadtree.
 
-Se implementaron visualizaciones para seis modelos:
+Ambas implementaciones fueron desarrolladas utilizando la biblioteca de grafos construida en los proyectos anteriores, sin recurrir a bibliotecas externas para resolver los algoritmos.
 
-1. Malla
-2. Erdős–Rényi
-3. Gilbert
-4. Geográfico
-5. Barabási–Albert
-6. Dorogovtsev–Mendes
+## Modelos de generación de grafos
 
-Cada modelo se ejecuta con **100 y 500 nodos**, generando un total de **12 simulaciones**, con 600 iteraciones predeterminadas.
+- Malla.
+- Erdős-Rényi.
+- Gilbert.
+- Geográfico.
+- Barabási-Albert.
+- Dorogovtsev-Mendes.
 
-## 3. Algoritmo de Eades
+Para cada modelo se realizaron experimentos con 100 y 500 nodos, utilizando ambos algoritmos.
 
-El algoritmo utiliza las siguientes magnitudes de fuerza:
+## Implementación
 
-**Atracción entre nodos adyacentes:**
+### Fruchterman-Reingold
 
-`Fa(d) = c1 * log(d / c2)`
+El algoritmo calcula las fuerzas de repulsión entre todos los pares de nodos y las fuerzas de atracción entre aquellos conectados mediante una arista.
 
-**Repulsión entre nodos no adyacentes:**
+La distancia ideal se determina mediante:
 
-`Fr(d) = c3 / sqrt(d)`
+`k = sqrt(A / n)`
 
-**Actualización de posiciones:**
+Las fuerzas se calculan mediante:
 
-`P(t+1) = P(t) + c4 * F(t)`
+- Repulsión: `fr = k² / d`
+- Atracción: `fa = d² / k`
 
-Parámetros utilizados:
+El desplazamiento de los nodos se controla mediante una temperatura que disminuye linealmente durante las iteraciones.
+
+### Barnes-Hut
+
+Se implementó una estructura Quadtree para subdividir recursivamente el espacio, almacenar los nodos y calcular los centros de masa de cada región.
+
+La aproximación de fuerzas se realiza utilizando el criterio:
+
+`s / d < theta`
+
+Donde:
+
+- `s`: tamaño del cuadrante.
+- `d`: distancia al centro de masa.
+- `theta`: parámetro de aproximación.
+
+Cuando se cumple el criterio y el cuadrante no contiene al nodo evaluado, la repulsión de los nodos contenidos en dicho cuadrante se aproxima mediante su centro de masa y su masa total.
+
+### Complejidad computacional
+
+| Algoritmo | Complejidad por iteración |
+|---|---|
+| Fruchterman-Reingold | O(n² + m) |
+| Barnes-Hut | O(n log n + m), esperada |
+
+Donde n representa el número de nodos y m el número de aristas.
+
+La complejidad total depende adicionalmente del número de iteraciones realizadas.
+
+## Configuración experimental
 
 | Parámetro | Valor |
-|---|---:|
-| c1 | 2 |
-| c2 | 50 |
-| c3 | 1 |
-| c4 | 0.2 |
-| Iteraciones | 600 |
+|---|---|
+| Modelos de grafos | 6 |
+| Número de nodos | 100 y 500 |
+| Algoritmos | 2 |
+| Iteraciones por ejecución | 500 |
+| Theta | 0.5 |
+| Semilla aleatoria | 42 |
+| Resolución | 1920 × 1080 |
+| Total de experimentos | 24 |
 
-Se desarrolló una versión optimizada que evalúa cada pareja de nodos una sola vez y aplica fuerzas opuestas a ambos vértices.
+## Resultados experimentales
 
-La complejidad temporal del cálculo de fuerzas permanece en **Θ(n²) por iteración**.
+Los tiempos corresponden al promedio de cálculo por iteración, expresado en milisegundos.
 
-## 4. Estructura del proyecto
+| Modelo | Nodos | FR (ms) | BH (ms) | Speedup | Reducción |
+|---|---:|---:|---:|---:|---:|
+| Malla | 100 | 2.9090 | 2.8953 | 1.00x | 0.47% |
+| Malla | 500 | 71.2952 | 25.5904 | 2.79x | 64.11% |
+| Erdős-Rényi | 100 | 2.9033 | 3.7372 | 0.78x | -28.72% |
+| Erdős-Rényi | 500 | 68.8337 | 40.2701 | 1.71x | 41.50% |
+| Gilbert | 100 | 2.9876 | 3.4572 | 0.86x | -15.72% |
+| Gilbert | 500 | 68.7799 | 39.3049 | 1.75x | 42.85% |
+| Geográfico | 100 | 3.0273 | 2.6632 | 1.14x | 12.03% |
+| Geográfico | 500 | 72.0278 | 19.5644 | 3.68x | 72.84% |
+| Barabási-Albert | 100 | 2.9118 | 3.6953 | 0.79x | -26.91% |
+| Barabási-Albert | 500 | 68.4805 | 40.2911 | 1.70x | 41.16% |
+| Dorogovtsev-Mendes | 100 | 2.9705 | 3.1427 | 0.95x | -5.80% |
+| Dorogovtsev-Mendes | 500 | 70.8399 | 28.3250 | 2.50x | 60.02% |
 
-```text
-├── grafos.py
-├── spring.py
-├── generadores_spring.py
-├── visualizar_spring.py
-├── lote_eades.py
-├── requirements.txt
-├── README.md
-└── resultados_5/
-    ├── capturas/
-    └── capitulos_youtube.txt
-```
+### Análisis de resultados
 
-**Descripción de los archivos principales:**
+Para grafos de 100 nodos, el costo adicional de construir y recorrer el Quadtree limita los beneficios de Barnes-Hut.
 
-- `grafos.py`: biblioteca de grafos y modelos de generación.
-- `spring.py`: fuerzas de atracción, repulsión y actualización de posiciones.
-- `generadores_spring.py`: configuración de los seis modelos.
-- `visualizar_spring.py`: simulación animada, registro de tiempos y exportación de evidencias.
-- `lote_eades.py`: automatización de las 12 ejecuciones.
-- `requirements.txt`: dependencias de Python.
+Sin embargo, para grafos de 500 nodos, Barnes-Hut presentó mejores tiempos de ejecución en los seis modelos evaluados, alcanzando una reducción global cercana al 54% y un factor de aceleración de aproximadamente 2.17.
 
-## 5. Instalación
+El mejor resultado se obtuvo en el modelo geográfico, con una reducción del 72.84% y un factor de aceleración de 3.68.
 
-Clonar la rama del proyecto:
+Los resultados son consistentes con la mejora esperada en la complejidad del cálculo de repulsión, aunque los tamaños evaluados no son suficientes para establecer experimentalmente una complejidad asintótica.
 
-```bash
-git clone -b proyecto-5-eades https://github.com/Hector-El-Father/Dise-o-y-an-lisis-de-algoritmos.git
-cd Dise-o-y-an-lisis-de-algoritmos
-```
+## Instalación
 
-Crear y activar el entorno virtual:
+Instalar las dependencias mediante:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+`pip install -r requirements.txt`
 
-## 6. Ejecución
+## Ejecución
 
-**Simulación de 100 nodos:**
+### Fruchterman-Reingold
 
-```bash
-python visualizar_spring.py --modelo malla --nodos 100
-```
+`python visualizar_force.py --modelo malla --nodos 100 --iteraciones 500 --algoritmo fr`
 
-**Simulación de 500 nodos:**
+### Barnes-Hut
 
-```bash
-python visualizar_spring.py --modelo barabasi_albert --nodos 500 --iteraciones 600
-```
+`python visualizar_force.py --modelo malla --nodos 500 --iteraciones 500 --algoritmo bh --theta 0.5`
 
-**Generación automática de las 12 ejecuciones:**
+### Generación de todos los experimentos
 
-```bash
-python lote_eades.py
-```
+`python lote_force.py`
 
-El modo lote genera capturas y videos de las simulaciones.
+### Comparación de rendimiento
 
-## 7. Evidencias y resultados
+`python comparar_rendimiento.py`
 
-### Video de ejecución
+## Estructura del repositorio
 
-Se presenta un montaje de las 12 simulaciones, organizado por modelo de generación y cantidad de nodos. El video contiene capítulos para identificar cada grafo.
+| Archivo | Descripción |
+|---|---|
+| grafos.py | Biblioteca de grafos |
+| generadores_spring.py | Generación de los seis modelos |
+| fruchterman_reingold.py | Implementación del algoritmo clásico |
+| quadtree.py | Estructura espacial Quadtree |
+| barnes_hut.py | Implementación de repulsión aproximada |
+| visualizar_force.py | Visualización de ambos algoritmos |
+| lote_force.py | Automatización de experimentos |
+| comparar_rendimiento.py | Análisis comparativo de tiempos |
+| requirements.txt | Dependencias del proyecto |
 
-**[Ver video completo del Proyecto 5 en YouTube](https://www.youtube.com/watch?v=2300jAKpl0c)**
+## Evidencias
 
-### Capturas de pantalla
+- [Capturas de Fruchterman-Reingold](resultados_6/capturas/fr/)
+- [Capturas de Barnes-Hut](resultados_6/capturas/bh/)
+- [Resultados de rendimiento](resultados_6/tiempos/rendimiento.csv)
+- [Comparación de rendimiento](resultados_6/tiempos/comparacion.csv)
+- [Capítulos del video](resultados_6/capitulos_youtube.txt)
 
-Las capturas de los grafos de 100 y 500 nodos se encuentran en:
+### Video demostrativo
 
-**[Ver capturas de los grafos](resultados_5/capturas/)**
+[Fruchterman-Reingold vs Barnes-Hut — Proyecto 6](ENLACE_YOUTUBE)
 
-Las imágenes se identifican por el nombre del modelo y el número de nodos, por ejemplo:
+El video presenta la evolución simultánea de ambos algoritmos para los doce grafos generados, incluyendo los tiempos de ejecución, el factor de aceleración y el porcentaje de reducción.
 
-- `malla_100.png`
-- `malla_500.png`
-- `barabasi_albert_100.png`
-- `barabasi_albert_500.png`
+## Referencias
+
+- Fruchterman, T. M. J. y Reingold, E. M. (1991). Graph Drawing by Force-directed Placement. Software: Practice and Experience, 21(11), 1129–1164.
+- Barnes, J. y Hut, P. (1986). A hierarchical O(N log N) force-calculation algorithm. Nature, 324, 446–449.
 
